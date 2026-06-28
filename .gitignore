@@ -18,6 +18,10 @@ Thumbs.db
 # Environment
 .env
 
+# Crash logs
+hs_err_pid*.log
+*.log
+
 # Android
 android/.gradle/
 android/local.properties
