@@ -13,7 +13,7 @@ class TranslateService {
       await intent.launch();
       return true;
     } catch (e) {
-      AppLogger.error('Failed to open translator', e);
+      AppLogger.error('Google Translate не найден', e);
       return false;
     }
   }

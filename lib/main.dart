@@ -5,7 +5,11 @@ import 'screens/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: '.env');
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {
+    // .env не обязателен — ключи можно ввести в настройках
+  }
   runApp(const FridayApp());
 }
 

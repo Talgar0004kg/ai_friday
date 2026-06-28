@@ -50,15 +50,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Boot receiver for autostart -->
-        <receiver
-            android:name="com.ryanheise.audioservice.MediaButtonReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-            </intent-filter>
-        </receiver>
-
         <!-- Accessibility Service -->
         <service
             android:name="com.flexits.flutter_accessibility_service.FlutterAccessibilityService"

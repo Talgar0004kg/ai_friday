@@ -14,8 +14,9 @@ class CommandParser {
 
     // ── Calls ──
     _rules[RegExp(r'(позвони|вызови|набери|чал)\s+(.+)', caseSensitive: false)] = (m) async {
-      final name = m.group(2)!.trim();
-      final contact = _contacts.findByName(name);
+      final name = m.group(2);
+      if (name == null) return false;
+      final contact = _contacts.findByName(name.trim());
       if (contact == null) return false;
       return IntentService.call(contact.primaryPhone);
     };
@@ -28,45 +29,56 @@ class CommandParser {
 
     // ── Apps ──
     _rules[RegExp(r'(открой|ач|запусти)\s+(.+)', caseSensitive: false)] = (m) async {
-      final app = m.group(2)!.trim();
-      return IntentService.openApp(app);
+      final app = m.group(2);
+      if (app == null) return false;
+      return IntentService.openApp(app.trim());
     };
 
     // ── Maps / Navigation ──
     _rules[RegExp(r'(найди|навигация|маршрут|построй маршрут)\s+(.+)', caseSensitive: false)] = (m) async {
-      return MapsService.navigate(m.group(2)!.trim());
+      final query = m.group(2);
+      if (query == null) return false;
+      return MapsService.navigate(query.trim());
     };
 
     _rules[RegExp(r'ближайш\w+\s+(.+)', caseSensitive: false)] = (m) async {
-      return MapsService.findNearby(m.group(1)!.trim());
+      final query = m.group(1);
+      if (query == null) return false;
+      return MapsService.findNearby(query.trim());
     };
 
     // ── Alarms / Timers ──
     _rules[RegExp(r'(поставь будильник|поставь алярм)\s+на\s+(\d{1,2}):(\d{2})', caseSensitive: false)] = (m) async {
-      final h = int.parse(m.group(2)!);
-      final min = int.parse(m.group(3)!);
-      return IntentService.setAlarm(hour: h, minute: min);
+      final hStr = m.group(2);
+      final minStr = m.group(3);
+      if (hStr == null || minStr == null) return false;
+      return IntentService.setAlarm(hour: int.parse(hStr), minute: int.parse(minStr));
     };
 
     _rules[RegExp(r'таймер на (\d+)\s*(минут|мин|секунд|сек)', caseSensitive: false)] = (m) async {
-      final value = int.parse(m.group(1)!);
-      final unit = m.group(2)!.toLowerCase();
-      final secs = unit.startsWith('м') ? value * 60 : value;
+      final valStr = m.group(1);
+      final unit = m.group(2);
+      if (valStr == null) return false;
+      final value = int.parse(valStr);
+      final secs = (unit != null && unit.startsWith('м')) ? value * 60 : value;
       return IntentService.setTimer(secs);
     };
 
     // ── Translate ──
     _rules[RegExp(r'переведи\s+(.+)\s+на\s+(\w+)', caseSensitive: false)] = (m) async {
-      return TranslateService.translate(m.group(1)!.trim());
+      final text = m.group(1);
+      if (text == null) return false;
+      return TranslateService.translate(text.trim());
     };
 
     // ── SMS ──
     _rules[RegExp(r'(отправь смс|напиши смс)\s+(.+?)\s+(текст|:)\s+(.+)', caseSensitive: false)] = (m) async {
-      final name = m.group(2)!.trim();
-      final text = m.group(4)!.trim();
-      final contact = _contacts.findByName(name);
+      final name = m.group(2);
+      final text = m.group(4);
+      if (name == null || text == null) return false;
+      final contact = _contacts.findByName(name.trim());
       if (contact == null) return false;
-      return IntentService.sendSms(contact.primaryPhone, text);
+      return IntentService.sendSms(contact.primaryPhone, text.trim());
     };
 
     // ── Settings ──

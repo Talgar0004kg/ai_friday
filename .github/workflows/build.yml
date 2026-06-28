@@ -24,6 +24,15 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Patch old plugins (add namespace)
+        run: |
+          for f in ~/.pub-cache/hosted/pub.dev/contacts_service-0.6.3/android/build.gradle; do
+            if [ -f "$f" ] && ! grep -q "namespace " "$f"; then
+              sed -i 's/^android {/android {\n    namespace '"'"'flutter.plugins.contactsservice.contactsservice'"'"'/' "$f"
+              echo "Patched: $f"
+            fi
+          done
+
       - name: Build APK
         run: flutter build apk --release
 
